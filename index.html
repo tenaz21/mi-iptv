@@ -14,88 +14,83 @@ body {
   font-family: Arial;
 }
 
-header {
+h1 {
   padding: 15px;
-  font-size: 22px;
-  font-weight: bold;
-  background: #111;
-}
-
-.container {
-  display: flex;
-}
-
-#channels {
-  width: 30%;
-  height: 90vh;
-  overflow-y: auto;
-  background: #111;
-  border-right: 1px solid #333;
-}
-
-.channel {
-  padding: 10px;
-  border-bottom: 1px solid #222;
-  cursor: pointer;
-}
-
-.channel:hover {
-  background: #222;
 }
 
 #player {
-  flex: 1;
-  display: flex;
-  justify-content: center;
-  align-items: center;
+  width: 100%;
+  height: 400px;
+  background: black;
 }
 
-video {
-  width: 90%;
-  max-height: 80vh;
+#channels {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 10px;
+  padding: 10px;
+}
+
+.channel {
+  background: #1c1c1c;
+  padding: 10px;
+  cursor: pointer;
+  border-radius: 8px;
+  text-align: center;
+  transition: 0.2s;
+}
+
+.channel:hover {
+  background: #333;
+  transform: scale(1.05);
 }
 </style>
 
 </head>
 <body>
 
-<header>📺 Mi IPTV PRO</header>
+<h1>📺 Mi IPTV PRO</h1>
 
-<div class="container">
+<video id="player" controls autoplay></video>
 
-  <div id="channels"></div>
-
-  <div id="player">
-    <video id="video" controls autoplay></video>
-  </div>
-
-</div>
+<div id="channels"></div>
 
 <script>
 
-const video = document.getElementById("video");
-
+// 👉 TU WORKER (no cambiar)
 const API = "https://rough-king-e173.tenazoaluis809.workers.dev/?url=http://rlatinop.com:8880/player_api.php?username=MarioOctb&password=4xThPWjjs4XM&action=get_live_streams";
 
+// 👉 Cargar canales
 async function loadChannels() {
-  const res = await fetch(API);
-  const data = await res.json();
+  try {
+    const res = await fetch(API);
+    const data = await res.json();
 
-  const container = document.getElementById("channels");
+    const container = document.getElementById("channels");
+    container.innerHTML = "";
 
-  data.forEach(channel => {
-    const div = document.createElement("div");
-    div.className = "channel";
-    div.innerText = channel.name;
+    data.forEach(channel => {
+      const div = document.createElement("div");
+      div.className = "channel";
+      div.innerText = channel.name;
 
-    const stream = `http://rlatinop.com:8880/live/MarioOctb/4xThPWjjs4XM/${channel.stream_id}.m3u8`;
+      const stream = `http://rlatinop.com:8880/live/MarioOctb/4xThPWjjs4XM/${channel.stream_id}.m3u8`;
 
-    div.onclick = () => play(stream);
+      div.onclick = () => play(stream);
 
-    container.appendChild(div);
-  });
+      container.appendChild(div);
+    });
+
+  } catch (err) {
+    console.error("Error cargando canales:", err);
+    alert("No se pudieron cargar los canales 😢");
+  }
 }
+
+// 👉 Reproducir
 function play(url) {
+  const video = document.getElementById("player");
+
   if (Hls.isSupported()) {
     const hls = new Hls();
     hls.loadSource(url);
@@ -105,6 +100,7 @@ function play(url) {
   }
 }
 
+// 👉 Ejecutar al cargar
 loadChannels();
 
 </script>
