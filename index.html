@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Mi IPTV</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #111;
+    color: white;
+}
+
+header {
+    background: #000;
+    padding: 15px;
+    font-size: 20px;
+    text-align: center;
+    font-weight: bold;
+}
+
+#video {
+    width: 100%;
+    height: 300px;
+    background: black;
+}
+
+#channels {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+    padding: 10px;
+}
+
+.channel {
+    background: #222;
+    padding: 10px;
+    cursor: pointer;
+    border-radius: 8px;
+    text-align: center;
+    transition: 0.2s;
+}
+
+.channel:hover {
+    background: #444;
+}
+</style>
+
+</head>
+<body>
+
+<header>📺 Mi IPTV</header>
+
+<video id="video" controls autoplay></video>
+
+<div id="channels"></div>
+
+<script>
+const M3U_URL = "http://rlatinop.com:8880/get.php?username=MarioOctb&password=4xThPWjjs4XM&type=m3u_plus"; // 👈 PON TU LINK
+
+const video = document.getElementById("video");
+const channelsDiv = document.getElementById("channels");
+
+fetch(M3U_URL)
+.then(res => res.text())
+.then(data => {
+    const lines = data.split("\n");
+
+    let channels = [];
+
+    for (let i = 0; i < lines.length; i++) {
+        if (lines[i].startsWith("#EXTINF")) {
+            let name = lines[i].split(",")[1];
+            let url = lines[i + 1];
+            channels.push({ name, url });
+        }
+    }
+
+    channels.forEach(ch => {
+        let div = document.createElement("div");
+        div.className = "channel";
+        div.innerText = ch.name;
+
+        div.onclick = () => {
+            video.src = ch.url;
+            video.play();
+        };
+
+        channelsDiv.appendChild(div);
+    });
+
+});
+</script>
+
+</body>
+</html>
