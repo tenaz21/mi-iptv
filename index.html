@@ -75,31 +75,26 @@ video {
 
 const video = document.getElementById("video");
 
-const M3U_URL = "https://rough-king-e173.tenazoaluis809.workers.dev/?url=http://rlatinop.com:8880/get.php?username=MarioOctb&password=4xThPWjjs4XM&type=m3u_plus";
+const API = "https://rough-king-e173.tenazoaluis809.workers.dev/?url=http://rlatinop.com:8880/player_api.php?username=MarioOctb&password=4xThPWjjs4XM&action=get_live_streams";
 
 async function loadChannels() {
-  const res = await fetch(M3U_URL);
-  const text = await res.text();
+  const res = await fetch(API);
+  const data = await res.json();
 
-  const lines = text.split("\n");
   const container = document.getElementById("channels");
 
-  for (let i = 0; i < lines.length; i++) {
-    if (lines[i].startsWith("#EXTINF")) {
-      const name = lines[i].split(",")[1];
-      const url = lines[i + 1];
+  data.forEach(channel => {
+    const div = document.createElement("div");
+    div.className = "channel";
+    div.innerText = channel.name;
 
-      const div = document.createElement("div");
-      div.className = "channel";
-      div.innerText = name;
+    const stream = `http://rlatinop.com:8880/live/MarioOctb/4xThPWjjs4XM/${channel.stream_id}.m3u8`;
 
-      div.onclick = () => play(url);
+    div.onclick = () => play(stream);
 
-      container.appendChild(div);
-    }
-  }
+    container.appendChild(div);
+  });
 }
-
 function play(url) {
   if (Hls.isSupported()) {
     const hls = new Hls();
