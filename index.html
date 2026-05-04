@@ -8,101 +8,39 @@
 
 <style>
 body {
-    margin: 0;
-    background: #111;
-    color: white;
-    font-family: Arial;
+  background: #000;
+  color: #fff;
+  font-family: Arial;
+  text-align: center;
 }
-
-header {
-    padding: 15px;
-    text-align: center;
-    background: black;
-    font-size: 20px;
-}
-
 video {
-    width: 100%;
-    height: 300px;
-    background: black;
-}
-
-#channels {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px,1fr));
-    gap: 10px;
-    padding: 10px;
-}
-
-.channel {
-    background: #222;
-    padding: 10px;
-    cursor: pointer;
-    border-radius: 8px;
-    text-align: center;
-}
-.channel:hover {
-    background: #444;
+  width: 80%;
+  margin-top: 20px;
 }
 </style>
-</head>
 
+</head>
 <body>
 
-<header>📺 Mi IPTV PRO</header>
+<h1>📺 Mi IPTV PRO</h1>
 
-<video id="video" controls></video>
-
-<div id="channels"></div>
+<video id="video" controls autoplay></video>
 
 <script>
-const M3U_URL = "http://rlatinop.com:8880/get.php?username=MarioOctb&password=4xThPWjjs4XM&type=m3u_plus";
 
-const video = document.getElementById("video");
-const channelsDiv = document.getElementById("channels");
+const video = document.getElementById('video');
 
-fetch(M3U_URL)
-.then(res => res.text())
-.then(data => {
-    const lines = data.split("\n");
+// 🔥 prueba con un canal directo de tu lista (luego lo hacemos automático)
+const stream = "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8";
 
-    let channels = [];
-
-    for (let i = 0; i < lines.length; i++) {
-        if (lines[i].startsWith("#EXTINF")) {
-            let name = lines[i].split(",")[1];
-            let url = lines[i + 1];
-            channels.push({ name, url });
-        }
-    }
-
-    channels.forEach(ch => {
-        let div = document.createElement("div");
-        div.className = "channel";
-        div.innerText = ch.name;
-
-        div.onclick = () => {
-            playChannel(ch.url);
-        };
-
-        channelsDiv.appendChild(div);
-    });
-
-});
-
-function playChannel(url) {
-    if (Hls.isSupported()) {
-        const hls = new Hls();
-        hls.loadSource(url);
-        hls.attachMedia(video);
-        hls.on(Hls.Events.MANIFEST_PARSED, function () {
-            video.play();
-        });
-    } else {
-        video.src = url;
-        video.play();
-    }
+if (Hls.isSupported()) {
+  const hls = new Hls();
+  hls.loadSource(stream);
+  hls.attachMedia(video);
+} else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+  video.src = stream;
 }
+
 </script>
 
 </body>
